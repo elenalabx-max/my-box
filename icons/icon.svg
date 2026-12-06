@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#86bdee"/>
+      <stop offset="1" stop-color="#5b97db"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <g fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 盒身 -->
+    <path d="M300 500 V 760 a 56 56 0 0 0 56 56 H 668 a 56 56 0 0 0 56 -56 V 500"/>
+    <!-- 蓋子 -->
+    <rect x="250" y="392" width="524" height="112" rx="40"/>
+    <!-- 緞帶 -->
+    <path d="M512 392 V 816"/>
+    <!-- 蝴蝶結 -->
+    <path d="M512 392 C 486 318, 384 280, 372 336 C 364 378, 446 396, 512 392 Z"/>
+    <path d="M512 392 C 538 318, 640 280, 652 336 C 660 378, 578 396, 512 392 Z"/>
+  </g>
+
+  <!-- 盒面愛心 -->
+  <path d="M618 700 C 588 680 566 662 566 636 C 566 616 580 604 596 604 C 606 604 614 610 618 618 C 622 610 630 604 640 604 C 656 604 670 616 670 636 C 670 662 648 680 618 700 Z" fill="#ffffff"/>
+
+  <!-- 閃光 -->
+  <path d="M800 168 C 808 220 820 232 872 240 C 820 248 808 260 800 312 C 792 260 780 248 728 240 C 780 232 792 220 800 168 Z" fill="#ffffff"/>
+  <path d="M214 250 C 218 276 224 282 250 286 C 224 290 218 296 214 322 C 210 296 204 290 178 286 C 204 282 210 276 214 250 Z" fill="#ffffff" opacity=".85"/>
+  <circle cx="846" cy="400" r="14" fill="#ffffff" opacity=".8"/>
+</svg>

@@ -30,7 +30,7 @@
 - 換手機時：在新手機加到主畫面 → 設定 → 匯入備份檔。
 
 ## 四、之後要改版
-改好 `index.html` 後重新上傳到 GitHub，並把 `sw.js` 第一行的 `chiikawa-box-v7` 數字 +1，
+改好 `index.html` 後重新上傳到 GitHub，並把 `sw.js` 第一行的 `chiikawa-box-v8` 數字 +1，
 手機下次有網路打開時就會自動更新，資料不會不見。
 
 ## 功能
