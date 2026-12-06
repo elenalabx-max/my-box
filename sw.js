@@ -1,5 +1,5 @@
 // 離線快取：改版時把版本號 +1，手機下次開啟就會更新
-const CACHE = 'chiikawa-box-v4';
+const CACHE = 'chiikawa-box-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
