@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>我的吉伊收藏盒</title>
+<title>吉伊卡哇收藏盒</title>
 <meta name="theme-color" content="#7fb6ea">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="吉伊收藏盒">
+<meta name="apple-mobile-web-app-title" content="吉伊卡哇收藏盒">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -200,7 +200,7 @@ nav .addbtn span.plus{width:56px;height:56px;margin-top:-28px;border-radius:50%;
 <header>
   <div class="h-top">
     <div>
-      <h1><span class="spark">✦</span>我的吉伊收藏盒</h1>
+      <h1><span class="spark">✦</span>吉伊卡哇收藏盒</h1>
       <div class="h-sub" id="hsub">　</div>
     </div>
   </div>
@@ -286,7 +286,7 @@ nav .addbtn span.plus{width:56px;height:56px;margin-top:-28px;border-radius:50%;
   <div class="field"><label>備註 <small>（選填）</small></label><textarea class="inp" id="f-note" rows="3" maxlength="500"></textarea></div>
   <button class="btn danger wide" id="delBtn" style="display:none">刪除這筆收藏</button>
   <div class="savebar">
-    <button class="btn ghost" id="saveNextBtn">存好，再加一筆</button>
+    <button class="btn ghost" id="saveNextBtn">連續新增</button>
     <button class="btn" id="saveBtn">儲存</button>
   </div>
 </div>
@@ -479,7 +479,7 @@ function renderList(){
 function renderHeader(){
   const n=items.reduce((s,i)=>s+qtyOf(i),0);
   const f=items.filter(i=>(i.chars||[]).includes(fav())).reduce((s,i)=>s+qtyOf(i),0);
-  $('#hsub').textContent=items.length?`共 ${n} 個寶貝・${fav()} ${f} 個 ♥`:`${fav()}迷的專屬收藏盒 ♥`;
+  $('#hsub').textContent=items.length?`共 ${n} 個寶貝・${fav()} ${f} 個 ♥`:'';
 }
 
 /* ============ 表單 ============ */
@@ -658,7 +658,7 @@ function renderSettings(){
       <p class="tip" style="margin:0 0 10px">把官網的角色／分類／類型／系列補回清單（不會刪掉你自己加的，也不動收藏）</p>
       <button class="btn ghost" id="resetLists">補回官網預設</button></div>
     <div class="box"><h3>危險區</h3><button class="btn danger" id="wipeBtn">清空所有收藏</button></div>
-    <div class="foot">✦ 吉伊收藏盒・離線也能用 ✦</div><div class="legal">「吉伊卡哇（ちいかわ）」角色、名稱及相關圖像之著作權屬<br>©nagano / chiikawa committee（日本）所有。<br>本頁僅為個人收藏紀錄，不做任何商業用途，與官方無關。</div>`;
+    <div class="foot">✦ 吉伊卡哇收藏盒・離線也能用 ✦</div><div class="legal">「吉伊卡哇（ちいかわ）」角色、名稱及相關圖像之著作權屬<br>©nagano / chiikawa committee（日本）所有。<br>本頁僅為個人收藏紀錄，不做任何商業用途，與官方無關。</div>`;
   kvGet('lastBackup').then(t=>{$('#lastBk').textContent=t?`上次備份：${new Date(t).toLocaleString('zh-TW')}`:'還沒有備份過喔'});
   $('#favSel').onchange=async e=>{cfg.fav=e.target.value;await saveCfg();refresh();toast(`最愛改成 ${cfg.fav} ♥`)};
   w.querySelectorAll('.lst').forEach(box=>{
@@ -705,7 +705,7 @@ function renderSettings(){
 async function exportData(){
   const data={app:'chiikawa-box',ver:2,exported:new Date().toISOString(),cfg,items};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-  const fn=`吉伊收藏備份_${today()}.json`;
+  const fn=`吉伊卡哇收藏備份_${today()}.json`;
   try{
     const file=new File([blob],fn,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:fn});
