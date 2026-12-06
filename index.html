@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>我的吉伊收藏盒</title>
+<meta name="theme-color" content="#7fb6ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="吉伊收藏盒">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --blue:#7fb6ea; --blue-d:#4f8fd0; --blue-l:#e6f1fc; --blue-xl:#f3f8fe;
+  --cream:#fffaf2; --ink:#3d4a5c; --muted:#8a96a8; --line:#e3eaf3;
+  --pink:#f7a8b8; --yellow:#ffd86b; --red:#e86a6a;
+  --r:18px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  font-size:16px;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(84px + var(--safe-b));min-height:100vh;
+  background-image:radial-gradient(circle at 12px 12px,#e9f2fc 2.5px,transparent 3px);background-size:28px 28px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+
+/* header */
+header{position:sticky;top:0;z-index:20;padding:calc(10px + var(--safe-t)) 16px 10px;
+  background:linear-gradient(180deg,var(--blue) 0%,#9cc7f0 100%);color:#fff;
+  border-radius:0 0 24px 24px;box-shadow:0 4px 14px rgba(79,143,208,.25)}
+.h-top{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+h1 .spark{color:var(--yellow)}
+.h-sub{font-size:12.5px;opacity:.95;margin-top:2px}
+.search{margin-top:10px;display:flex;gap:8px}
+.search input{flex:1;border:0;border-radius:999px;padding:10px 16px;background:#fff;outline:none;font-size:15px}
+.search button{background:#fff;color:var(--blue-d);border-radius:999px;width:42px;height:42px;font-size:18px;position:relative}
+.search button .dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--pink);display:none}
+.search button.on .dot{display:block}
+
+/* char filter row */
+.chiprow{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none}
+.chiprow::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;padding:7px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-size:14px;white-space:nowrap}
+.fchip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.fchip.fav{border-color:var(--blue)}
+.fchip.fav::before{content:"♥ ";color:var(--pink)}
+.fchip.fav.on::before{color:#fff}
+
+.bar{display:flex;justify-content:space-between;align-items:center;padding:6px 18px;font-size:13px;color:var(--muted)}
+.bar select{border:0;background:transparent;color:var(--blue-d);font-weight:600;font-size:13px}
+
+/* cards */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 14px 20px}
+.card{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 2px 10px rgba(61,74,92,.07);border:1.5px solid #fff;text-align:left;padding:0;display:flex;flex-direction:column}
+.card.isfav{border-color:#cfe3f8}
+.thumb{aspect-ratio:1/1;background:var(--blue-xl);display:flex;align-items:center;justify-content:center;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{font-size:34px;opacity:.55}
+.thumb .qty{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.92);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;color:var(--blue-d)}
+.thumb .heart{position:absolute;left:8px;top:6px;color:var(--pink);font-size:18px;text-shadow:0 1px 2px #fff}
+.cbody{padding:8px 10px 10px}
+.cname{font-weight:700;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cmeta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;justify-content:space-between;gap:4px}
+.cmeta b{color:var(--blue-d)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--blue-l);color:var(--blue-d)}
+.tag.t2{background:#fff1d6;color:#b07a10}
+.empty{text-align:center;color:var(--muted);padding:60px 20px;line-height:1.8}
+.empty .big{font-size:44px}
+
+/* tabs */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;display:flex;
+  padding:6px 8px calc(6px + var(--safe-b));box-shadow:0 -3px 16px rgba(61,74,92,.08);border-radius:22px 22px 0 0}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--muted);padding:6px 0}
+nav button .ic{font-size:21px;line-height:1;filter:grayscale(1);opacity:.6}
+nav button.on{color:var(--blue-d);font-weight:700}
+nav button.on .ic{filter:none;opacity:1}
+nav .addbtn{flex:0 0 66px}
+nav .addbtn span.plus{width:56px;height:56px;margin-top:-28px;border-radius:50%;background:var(--blue);color:#fff;font-size:32px;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(79,143,208,.45);border:4px solid #fff}
+
+.page{display:none}.page.on{display:block}
+
+/* sheet */
+.mask{position:fixed;inset:0;background:rgba(40,55,75,.38);z-index:50;display:none}
+.mask.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--cream);border-radius:24px 24px 0 0;
+  max-height:92vh;overflow-y:auto;transform:translateY(105%);transition:transform .28s ease;
+  padding:0 16px calc(20px + var(--safe-b))}
+.sheet.on{transform:none}
+.sh-head{position:sticky;top:0;background:var(--cream);padding:12px 0 8px;display:flex;align-items:center;justify-content:space-between;z-index:2}
+.sh-head h2{margin:0;font-size:18px}
+.grab{width:42px;height:5px;border-radius:9px;background:#d6dfea;margin:0 auto 8px}
+.btn{padding:10px 18px;border-radius:999px;background:var(--blue);color:#fff;font-weight:700}
+.btn.ghost{background:#fff;color:var(--blue-d);border:1.5px solid var(--blue)}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid #f3c2c2}
+.btn.wide{width:100%;padding:14px;font-size:16px;margin-top:8px}
+
+.field{margin:14px 0}
+.field>label{display:block;font-size:13.5px;font-weight:700;margin-bottom:7px;color:#5a6a80}
+.field>label small{font-weight:400;color:var(--muted)}
+.inp{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 14px;outline:none;font-size:16px}
+.inp:focus{border-color:var(--blue)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:7px 13px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-size:14px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.chip.add{border-style:dashed;color:var(--muted)}
+.chip.fav::before{content:"♥ ";color:var(--pink)}
+.chip.fav.on::before{color:#fff}
+.photo{display:flex;gap:12px;align-items:center}
+.photo .pv{width:96px;height:96px;border-radius:16px;background:#fff;border:1.5px dashed #c9d7e8;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:28px;color:#b5c4d8}
+.photo .pv img{width:100%;height:100%;object-fit:cover}
+.photo .acts{display:flex;flex-direction:column;gap:8px}
+.stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.stepper button{width:44px;height:44px;font-size:20px;color:var(--blue-d)}
+.stepper input{flex:1;width:40px;border:0;text-align:center;outline:none;font-size:16px}
+
+/* stats */
+.wrap{padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:#fff;border-radius:var(--r);padding:12px 10px;text-align:center;box-shadow:0 2px 10px rgba(61,74,92,.06)}
+.kpi .v{font-size:20px;font-weight:800;color:var(--blue-d)}
+.kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.fav{background:linear-gradient(135deg,#fff 0%,var(--blue-l) 100%)}
+.box{background:#fff;border-radius:var(--r);padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(61,74,92,.06)}
+.box h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline}
+.box h3 small{font-weight:400;color:var(--muted);font-size:12px}
+.brow{display:grid;grid-template-columns:76px 1fr auto;gap:8px;align-items:center;margin:7px 0;font-size:13.5px}
+.brow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .tr{height:12px;background:var(--blue-xl);border-radius:9px;overflow:hidden}
+.brow .fl{height:100%;background:var(--blue);border-radius:9px}
+.brow.fav .fl{background:linear-gradient(90deg,var(--blue),var(--pink))}
+.brow .n{font-size:12.5px;color:var(--muted);min-width:44px;text-align:right}
+.seg{display:flex;background:var(--blue-xl);border-radius:999px;padding:3px;font-size:12.5px}
+.seg button{padding:4px 10px;border-radius:999px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--blue-d);font-weight:700}
+.months{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:6px}
+.months .m{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.months .col{width:100%;background:var(--blue);border-radius:6px 6px 2px 2px;min-height:2px}
+.months .ml{font-size:10px;color:var(--muted);margin-top:4px}
+.months .mv{font-size:9.5px;color:var(--blue-d);margin-bottom:2px;white-space:nowrap}
+
+/* settings */
+.lst h3{margin:0 0 4px}
+.lst p{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.ed{display:flex;flex-wrap:wrap;gap:7px}
+.ed .chip{display:flex;align-items:center;gap:6px}
+.ed .chip .x{color:#c08a8a;font-size:13px;padding-left:2px}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.addrow .inp{padding:9px 12px;font-size:15px}
+.addrow .btn{padding:8px 16px;flex:0 0 auto}
+.tip{font-size:12.5px;color:var(--muted);line-height:1.7}
+.toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%);background:rgba(61,74,92,.92);color:#fff;
+  padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.foot{text-align:center;color:#b5c2d2;font-size:11.5px;padding:18px 0 4px}
+/* ---- v2 additions ---- */
+.bar .r{display:flex;gap:8px;align-items:center}
+.vbtn{font-size:16px;padding:2px 6px;border-radius:8px;color:var(--muted)}
+.vbtn.on{background:var(--blue-l);color:var(--blue-d)}
+.active{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 4px}
+.active .tag{display:flex;align-items:center;gap:4px;font-size:12px;padding:4px 9px}
+.active .tag button{color:var(--blue-d);font-size:12px;padding:0}
+.active .clr{font-size:12px;color:var(--red);padding:4px 6px}
+.grid.lv{grid-template-columns:1fr;gap:8px}
+.grid.lv .card{flex-direction:row;align-items:stretch}
+.grid.lv .thumb{width:88px;flex:0 0 88px;aspect-ratio:auto;min-height:88px}
+.grid.lv .cbody{flex:1;min-width:0}
+.grid.lv .cname{-webkit-line-clamp:1}
+.seg2{display:inline-flex;background:var(--blue-xl);border-radius:999px;padding:3px;font-size:13px}
+.seg2 button{padding:6px 14px;border-radius:999px;color:var(--muted)}
+.seg2 button.on{background:#fff;color:var(--blue-d);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.photo .acts{flex-direction:column}
+.photo .acts .btn{padding:9px 14px;font-size:14px;text-align:center}
+.savebar{position:sticky;bottom:calc(-20px - var(--safe-b));background:var(--cream);padding:10px 0 calc(10px + var(--safe-b));display:flex;gap:8px;margin:0 -2px}
+.savebar .btn{flex:1;padding:13px 8px;font-size:15px}
+.batch{font-size:12px;color:var(--pink);font-weight:700;text-align:center;margin-top:-2px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.chips.scroll{max-height:220px;overflow-y:auto;padding:2px}
+.grp{font-size:12.5px;font-weight:700;color:var(--blue-d);margin:12px 0 6px}
+.legal{text-align:center;color:#a9b6c6;font-size:11px;line-height:1.7;padding:8px 20px 16px}
+.grp:first-child{margin-top:0}
+.addrow select.inp{flex:0 0 120px;padding:9px 8px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-top">
+    <div>
+      <h1><span class="spark">✦</span>我的吉伊收藏盒</h1>
+      <div class="h-sub" id="hsub">　</div>
+    </div>
+  </div>
+  <div class="search" id="searchBar">
+    <input id="q" type="search" placeholder="搜尋品名、備註、購買管道…" enterkeyhint="search">
+    <button id="filterBtn" aria-label="篩選">☰<span class="dot"></span></button>
+  </div>
+</header>
+
+<section class="page on" id="p-list">
+  <div class="chiprow" id="charFilter"></div>
+  <div class="active" id="activeF"></div>
+  <div class="bar">
+    <span id="countTxt"></span>
+    <span class="r">
+      <select id="sort">
+        <option value="date-desc">購入日 新→舊</option>
+        <option value="date-asc">購入日 舊→新</option>
+        <option value="price-desc">金額 高→低</option>
+        <option value="price-asc">金額 低→高</option>
+        <option value="qty-desc">數量 多→少</option>
+        <option value="name-asc">品名 A→Z</option>
+        <option value="created-desc">最近新增</option>
+      </select>
+      <button class="vbtn" data-v="grid" aria-label="格狀">▦</button>
+      <button class="vbtn" data-v="lv" aria-label="清單">☰</button>
+    </span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="legal">「吉伊卡哇（ちいかわ）」角色、名稱及相關圖像之著作權屬<br>©nagano / chiikawa committee（日本）所有。<br>本頁僅為個人收藏紀錄，不做任何商業用途，與官方無關。</div>
+</section>
+
+<section class="page" id="p-stats"><div class="wrap" id="statsWrap"></div></section>
+<section class="page" id="p-set"><div class="wrap" id="setWrap"></div></section>
+
+<nav>
+  <button class="on" data-tab="list"><span class="ic">🧸</span>收藏</button>
+  <button data-tab="stats"><span class="ic">📊</span>統計</button>
+  <button class="addbtn" id="addBtn" aria-label="新增"><span class="plus">＋</span></button>
+  <button data-tab="set"><span class="ic">🎀</span>設定</button>
+  <button id="backupBtn"><span class="ic">💾</span>備份</button>
+</nav>
+
+<div class="mask" id="mask"></div>
+
+<!-- 新增 / 編輯 -->
+<div class="sheet" id="itemSheet">
+  <div class="sh-head" style="flex-direction:column;align-items:stretch">
+    <div class="grab"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="btn ghost" data-close>關閉</button>
+      <h2 id="formTitle">新增收藏</h2>
+      <span style="width:64px"></span>
+    </div>
+    <div class="batch" id="batchTxt"></div>
+  </div>
+  <div class="field">
+    <label>照片 <small>（選填，會自動壓縮）</small></label>
+    <div class="photo">
+      <div class="pv" id="pv">📷</div>
+      <div class="acts">
+        <label class="btn">📷 拍照<input id="camIn" type="file" accept="image/*" capture="environment" hidden></label>
+        <label class="btn ghost">🖼 從相簿選<input id="photoIn" type="file" accept="image/*" hidden></label>
+        <button class="btn danger" id="photoDel" style="display:none">移除照片</button>
+      </div>
+    </div>
+  </div>
+  <div class="field"><label>品名</label><input class="inp" id="f-name" placeholder="例：小八貓 絨毛娃娃 S" maxlength="80"></div>
+  <div class="row2">
+    <div class="field"><label>購入日期</label><input class="inp" id="f-date" type="date"></div>
+    <div class="field"><label>金額（元）</label><input class="inp" id="f-price" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+  </div>
+  <div class="field"><label>數量</label>
+    <div class="stepper"><button type="button" id="qm">－</button><input id="f-qty" type="number" inputmode="numeric" min="1" value="1"><button type="button" id="qp">＋</button></div>
+  </div>
+  <div class="field"><label>角色 <small>（可複選）</small></label><div class="chips" id="f-chars"></div></div>
+  <div class="field"><label>分類</label><div class="chips" id="f-cat"></div></div>
+  <div class="field"><label>類型 <small id="typeHint"></small></label><div class="chips scroll" id="f-type"></div></div>
+  <div class="field"><label>系列</label><div class="chips scroll" id="f-series"></div></div>
+  <div class="field"><label>放置位置</label><div class="chips" id="f-loc"></div></div>
+  <div class="field"><label>購買管道 <small>（選填）</small></label><input class="inp" id="f-shop" placeholder="例：吉伊卡哇樂園、官網、朋友代購" maxlength="60"></div>
+  <div class="field"><label>備註 <small>（選填）</small></label><textarea class="inp" id="f-note" rows="3" maxlength="500"></textarea></div>
+  <button class="btn danger wide" id="delBtn" style="display:none">刪除這筆收藏</button>
+  <div class="savebar">
+    <button class="btn ghost" id="saveNextBtn">存好，再加一筆</button>
+    <button class="btn" id="saveBtn">儲存</button>
+  </div>
+</div>
+
+<!-- 篩選 -->
+<div class="sheet" id="filterSheet">
+  <div class="sh-head" style="flex-direction:column;align-items:stretch">
+    <div class="grab"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="btn ghost" id="fClear">全部清除</button>
+      <h2>篩選 <small id="fCount" style="font-size:13px;color:var(--muted);font-weight:400"></small></h2>
+      <button class="btn" data-close>看結果</button>
+    </div>
+  </div>
+  <p class="hint" style="margin:4px 0 0">每一區都可以複選；同一區內「符合任一個」，不同區之間「都要符合」。</p>
+  <div class="field"><label>角色</label>
+    <div class="seg2" id="charMode" style="margin-bottom:8px"><button data-m="any">有其中一個</button><button data-m="all">全部都要有</button></div>
+    <div class="chips" id="ff-chars"></div></div>
+  <div class="field"><label>分類</label><div class="chips" id="ff-cat"></div></div>
+  <div class="field"><label>類型</label><div class="chips scroll" id="ff-type"></div></div>
+  <div class="field"><label>系列</label><div class="chips scroll" id="ff-series"></div></div>
+  <div class="field"><label>放置位置</label><div class="chips" id="ff-loc"></div></div>
+  <div class="field"><label>購入年份</label><div class="chips" id="ff-year"></div></div>
+  <div class="field"><label>照片</label><div class="chips" id="ff-photo"></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+/* ============ 預設清單（依吉伊卡哇官方商店 chiikawamarket.jp 繁中版整理，2026-12） ============ */
+const DEF_CHARS = ['吉伊卡哇','小八貓','兔兔','小桃鼠','栗子饅頭','海獺','獅薩','古本屋','那孩子','大強','偶','奇美拉','盔甲','甲蟲','妖精','星星','超好超人','其他'];
+// 分類（官網「分類」選單）→ 底下的類型（官網篩選的產品類型，翻成中文）
+const DEF_CATMAP = {
+  '玩偶與吊飾':['布偶','吊飾娃娃','鑰匙圈','徽章','壓克力立牌','公仔','布章','御守','盒玩/扭蛋'],
+  '雜貨':['包包','收納包/化妝包','票卡夾/卡套','髮飾/鏡子','飾品/手錶','雨傘'],
+  '室內用品':['收納用品','燈具/加濕器','寢具/抱枕','壁面裝飾','寵物用品'],
+  '服飾':['T恤/帽T','帽子','手套/圍巾','襪子','室內拖鞋','布偶裝'],
+  '文具':['筆','便條紙/便利貼','貼紙/紙膠帶','筆袋/筆筒','資料夾','磁鐵','手帳/筆記本/月曆','收藏卡/書籤'],
+  '毛巾':['浴巾','毛巾','手帕'],
+  '廚房':['馬克杯/杯子','隨行杯/水壺','盤子/碗','筷子/湯匙','烹飪用具','便當盒','圍裙','抹布/餐墊'],
+  '電腦/手機周邊':['手機殼','手機環','充電用品','滑鼠墊'],
+  '生活便利':['衛浴用品','美妝保養','口罩/衛生用品'],
+  '戶外':['野餐用品','汽車用品'],
+  '玩具/拼圖':['玩具','拼圖','手作組','集換卡'],
+  '食物':['食品/零食'],
+  '其他':['其他'],
+};
+const DEF_SERIES = ['一般款（無系列）','吉伊卡哇×ANA','吉伊卡哇診所','吉伊卡哇×Suppaiman','吉伊卡哇 電影','ちいかわパーク','Go!IKEBUKURO','Go!HARAJUKU','東京 吉伊卡哇','動畫《吉伊卡哇》','Chiikawa Baby','吉伊卡哇 天使♡惡魔','吉伊卡哇 平行世界！？','吉伊卡哇蛋糕','吉伊卡哇壽司','吉伊卡哇麵包店','吉伊卡哇咖啡廳','吉伊卡哇 獅薩祭典＆獅薩的特產店','吉伊卡哇拉麵豬','魔法吉伊卡哇＆超魔法吉伊卡哇','吉伊卡哇餐廳','吉伊卡哇水族館','吉伊卡哇×三麗鷗角色','吉伊卡哇 東京特產','吉伊卡哇 觀光','吉伊卡哇 出遊好期待','吉伊卡哇 哇哇遊樂園','吉伊卡哇 哇哇幼稚園','吉伊卡哇飯店','吉伊卡哇樂園','一番賞','扭蛋','其他聯名','其他'];
+const DEF_LOCS = ['床頭','書桌','櫃子','展示架','收納箱','包包上','還沒拆'];
+const FAV_DEFAULT='小八貓';
+
+const LIST_META = {
+  chars:{name:'角色',hint:'依官網角色清單'},
+  cats:{name:'分類',hint:'依官網分類選單'},
+  series:{name:'系列',hint:'依官網系列選單，新系列出了可以自己加'},
+  locs:{name:'放置位置',hint:'東西放在哪裡，找的時候超好用'},
+};
+const FIELD_OF={chars:'chars',cats:'cat',types:'type',series:'series',locs:'loc'};
+
+/* ============ IndexedDB ============ */
+let db;
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open('chiikawa-box',1);
+  r.onupgradeneeded=()=>{const d=r.result;
+    if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'});
+    if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+function tx(store,mode,fn){return new Promise((res,rej)=>{
+  const t=db.transaction(store,mode),s=t.objectStore(store);let out;
+  const r=fn(s);if(r)r.onsuccess=()=>{out=r.result};
+  t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);});}
+const dbAll=()=>tx('items','readonly',s=>s.getAll());
+const dbPut=it=>tx('items','readwrite',s=>s.put(it));
+const dbDel=id=>tx('items','readwrite',s=>s.delete(id));
+const kvGet=k=>tx('kv','readonly',s=>s.get(k));
+const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
+
+/* ============ 狀態 ============ */
+let items=[],cfg=null;
+const F=()=>({chars:[],cat:[],type:[],series:[],loc:[],year:[],photo:[]});
+const st={q:'',f:F(),charMode:'any',sort:localStorage.getItem('cb-sort')||'date-desc',view:localStorage.getItem('cb-view')||'grid',statMode:'qty'};
+let editing=null,formPhoto=null,batchCount=0;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(n||0).toLocaleString('zh-TW');
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const qtyOf=i=>+i.qty||1;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900)}
+const fav=()=>cfg.fav;
+const saveCfg=()=>kvSet('cfg',cfg);
+const typesOf=cats=>{const all=Object.keys(cfg.typeCat);return cats&&cats.length?all.filter(t=>cats.includes(cfg.typeCat[t])):all};
+
+function defaultCfg(){
+  const typeCat={};for(const [c,ts] of Object.entries(DEF_CATMAP))for(const t of ts)typeCat[t]=c;
+  return {fav:FAV_DEFAULT,lists:{chars:[...DEF_CHARS],cats:Object.keys(DEF_CATMAP),series:[...DEF_SERIES],locs:[...DEF_LOCS]},typeCat};
+}
+
+/* ============ 通用 chip 群組 ============ */
+// opts: list(覆寫清單) multi selected add(新增時的 callback 或 false) favMark
+function chipGroup(el,{list,multi=false,selected,add=false,favMark=false}){
+  const sel=new Set(multi?(selected||[]):(selected?[selected]:[]));
+  const L=[...list];sel.forEach(v=>{if(v&&!L.includes(v))L.push(v)});
+  el._multi=multi;el._add=add;el._favMark=favMark;
+  el.innerHTML=L.map(v=>`<button type="button" class="chip ${favMark&&v===fav()?'fav':''} ${sel.has(v)?'on':''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')
+    +(add?`<button type="button" class="chip add" data-add>＋新增</button>`:'');
+}
+const chipVal=el=>{const on=[...el.querySelectorAll('.chip.on')].map(b=>b.dataset.v);return el._multi?on:(on[0]||'')};
+function bindChips(el,onChange){
+  el.addEventListener('click',async e=>{
+    const b=e.target.closest('.chip');if(!b)return;
+    if(b.hasAttribute('data-add')){await el._add();onChange&&onChange();return}
+    if(el._multi)b.classList.toggle('on');
+    else{const was=b.classList.contains('on');el.querySelectorAll('.chip.on').forEach(x=>x.classList.remove('on'));if(!was)b.classList.add('on')}
+    onChange&&onChange(b);
+  });
+}
+
+/* ============ 收藏列表 ============ */
+function renderCharFilter(){
+  const chars=[...cfg.lists.chars].sort((a,b)=>(b===fav())-(a===fav()));
+  const on=st.f.chars;
+  $('#charFilter').innerHTML=`<button class="fchip ${on.length?'':'on'}" data-c="">全部</button>`+
+    chars.map(c=>`<button class="fchip ${c===fav()?'fav':''} ${on.includes(c)?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+}
+function filtered(){
+  const q=st.q.trim().toLowerCase(),f=st.f;
+  const a=items.filter(it=>{
+    const ch=it.chars||[];
+    if(f.chars.length){if(st.charMode==='all'?!f.chars.every(c=>ch.includes(c)):!f.chars.some(c=>ch.includes(c)))return false}
+    if(f.cat.length&&!f.cat.includes(it.cat||'未設定'))return false;
+    if(f.type.length&&!f.type.includes(it.type||'未設定'))return false;
+    if(f.series.length&&!f.series.includes(it.series||'未設定'))return false;
+    if(f.loc.length&&!f.loc.includes(it.loc||'未設定'))return false;
+    if(f.year.length&&!f.year.includes((it.date||'').slice(0,4)||'未填日期'))return false;
+    if(f.photo.length&&!f.photo.includes(it.photo?'有照片':'沒照片'))return false;
+    if(q){const hay=[it.name,it.note,it.shop,it.cat,it.type,it.series,it.loc,...ch].join(' ').toLowerCase();if(!hay.includes(q))return false}
+    return true;
+  });
+  const [k,dir]=st.sort.split('-'),m=dir==='asc'?1:-1;
+  const key={date:i=>i.date||'',price:i=>+i.price||0,qty:qtyOf,name:i=>i.name||'',created:i=>i.created||0}[k];
+  a.sort((x,y)=>{const A=key(x),B=key(y);
+    const c=typeof A==='string'?A.localeCompare(B,'zh-Hant'):A-B;
+    return (c||(x.created||0)-(y.created||0))*m});
+  return a;
+}
+function activeCount(){const f=st.f;return f.cat.length+f.type.length+f.series.length+f.loc.length+f.year.length+f.photo.length+(f.chars.length?1:0)}
+function renderActive(){
+  const labels={chars:'角色',cat:'分類',type:'類型',series:'系列',loc:'位置',year:'年份',photo:'照片'};
+  const tags=[];
+  for(const k of Object.keys(labels))for(const v of st.f[k])
+    tags.push(`<span class="tag">${labels[k]}：${esc(v)}<button data-k="${k}" data-v="${esc(v)}" aria-label="移除">✕</button></span>`);
+  if(st.f.chars.length>1)tags.unshift(`<span class="tag t2">角色：${st.charMode==='all'?'全部都要有':'有其中一個'}</span>`);
+  $('#activeF').innerHTML=tags.length?tags.join('')+`<button class="clr" id="clrAll">清除篩選</button>`:'';
+}
+function renderList(){
+  renderCharFilter();renderActive();
+  const a=filtered();
+  const tq=a.reduce((s,i)=>s+qtyOf(i),0),ta=a.reduce((s,i)=>s+(+i.price||0),0);
+  $('#countTxt').textContent=`${a.length} 筆・${tq} 個・${money(ta)}`;
+  $('#filterBtn').classList.toggle('on',activeCount()>0);
+  document.querySelectorAll('.vbtn').forEach(b=>b.classList.toggle('on',b.dataset.v===st.view));
+  $('#sort').value=st.sort;
+  const g=$('#grid');g.classList.toggle('lv',st.view==='lv');
+  if(!items.length){g.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="big">🎁</div>收藏盒還是空的<br>點下方 <b style="color:var(--blue-d)">＋</b> 新增第一個寶貝吧！</div>`;return}
+  if(!a.length){g.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="big">🔍</div>找不到符合的收藏</div>`;return}
+  g.innerHTML=a.map(it=>{
+    const isFav=(it.chars||[]).includes(fav());
+    const ph=it.photo?`<img src="${it.photo}" loading="lazy" alt="">`:`<span class="ph">🧸</span>`;
+    return `<button class="card ${isFav?'isfav':''}" data-id="${it.id}">
+      <div class="thumb">${ph}${isFav?'<span class="heart">♥</span>':''}${qtyOf(it)>1?`<span class="qty">×${qtyOf(it)}</span>`:''}</div>
+      <div class="cbody">
+        <div class="cname">${esc(it.name||'(未命名)')}</div>
+        <div class="cmeta"><span>${esc(it.date||'')}</span><b>${it.price!==''&&it.price!=null?money(it.price):''}</b></div>
+        <div class="tags">${(it.chars||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${it.type?`<span class="tag t2">${esc(it.type)}</span>`:''}${st.view==='lv'&&it.loc?`<span class="tag t2">📍${esc(it.loc)}</span>`:''}</div>
+      </div></button>`;
+  }).join('');
+}
+function renderHeader(){
+  const n=items.reduce((s,i)=>s+qtyOf(i),0);
+  const f=items.filter(i=>(i.chars||[]).includes(fav())).reduce((s,i)=>s+qtyOf(i),0);
+  $('#hsub').textContent=items.length?`共 ${n} 個寶貝・${fav()} ${f} 個 ♥`:`${fav()}迷的專屬收藏盒 ♥`;
+}
+
+/* ============ 表單 ============ */
+const addTo=(key,label,after)=>async()=>{
+  const v=(prompt(`新增${label}：`)||'').trim();if(!v)return null;
+  if(!cfg.lists[key].includes(v)){cfg.lists[key].push(v);await saveCfg()}
+  after(v);return v;
+};
+function renderFormTypes(selected){
+  const cat=chipVal($('#f-cat'));
+  $('#typeHint').textContent=cat?`（${cat}）`:'（先選分類，清單會變短）';
+  chipGroup($('#f-type'),{list:typesOf(cat?[cat]:null),selected,add:async()=>{
+    const v=(prompt(`新增類型${cat?'（放在「'+cat+'」）':''}：`)||'').trim();if(!v)return;
+    if(!cfg.typeCat[v]){cfg.typeCat[v]=cat||'其他';await saveCfg()}
+    renderFormTypes(v);
+  }});
+}
+function renderForm(it){
+  chipGroup($('#f-chars'),{list:cfg.lists.chars,multi:true,selected:it.chars,favMark:true,
+    add:addTo('chars','角色',v=>renderForm({...readForm(),chars:[...chipVal($('#f-chars')),v]}))});
+  chipGroup($('#f-cat'),{list:cfg.lists.cats,selected:it.cat,
+    add:addTo('cats','分類',v=>{chipGroup($('#f-cat'),{list:cfg.lists.cats,selected:v,add:$('#f-cat')._add});renderFormTypes('')})});
+  renderFormTypes(it.type);
+  chipGroup($('#f-series'),{list:cfg.lists.series,selected:it.series,
+    add:addTo('series','系列',v=>chipGroup($('#f-series'),{list:cfg.lists.series,selected:v,add:$('#f-series')._add}))});
+  chipGroup($('#f-loc'),{list:cfg.lists.locs,selected:it.loc,
+    add:addTo('locs','放置位置',v=>chipGroup($('#f-loc'),{list:cfg.lists.locs,selected:v,add:$('#f-loc')._add}))});
+}
+function readForm(){
+  const pr=$('#f-price').value;
+  return {name:$('#f-name').value.trim(),date:$('#f-date').value,price:pr===''?'':Math.max(0,+pr),
+    qty:Math.max(1,parseInt($('#f-qty').value)||1),chars:chipVal($('#f-chars')),cat:chipVal($('#f-cat')),
+    type:chipVal($('#f-type')),series:chipVal($('#f-series')),loc:chipVal($('#f-loc')),
+    shop:$('#f-shop').value.trim(),note:$('#f-note').value.trim(),photo:formPhoto||null};
+}
+function setPhoto(p){formPhoto=p;$('#pv').innerHTML=p?`<img src="${p}" alt="">`:'📷';$('#photoDel').style.display=p?'':'none'}
+function fillForm(it){
+  $('#f-name').value=it.name||'';$('#f-date').value=it.date||today();$('#f-price').value=it.price??'';
+  $('#f-qty').value=it.qty||1;$('#f-shop').value=it.shop||'';$('#f-note').value=it.note||'';
+  renderForm(it);setPhoto(it.photo||null);
+}
+function openForm(it){
+  editing=it||null;batchCount=0;$('#batchTxt').textContent='';
+  $('#formTitle').textContent=it?'編輯收藏':'新增收藏';
+  $('#delBtn').style.display=it?'':'none';
+  $('#saveNextBtn').style.display=it?'none':'';
+  fillForm(it||{chars:st.f.chars.length===1?[...st.f.chars]:[]});
+  openSheet('#itemSheet');
+}
+async function saveForm(next){
+  const d=readForm();
+  if(!d.name&&!d.photo){toast('請至少填品名或放一張照片');return}
+  if(d.type&&!d.cat)d.cat=cfg.typeCat[d.type]||'';
+  const it={...d,id:editing?.id||uid(),created:editing?.created||Date.now(),updated:Date.now()};
+  try{await dbPut(it)}catch(e){alert('儲存失敗（可能是手機空間不足）：'+e.message);return}
+  const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.push(it);
+  refresh();
+  const msg=editing?'已更新 ✦':(d.chars.includes(fav())?`又多一隻${fav()}了 ♥`:'已收進收藏盒 ✦');
+  if(next){
+    batchCount++;
+    // 保留日期、角色、分類、類型、系列、位置、購買管道；清掉品名、照片、金額、數量、備註
+    fillForm({...d,name:'',photo:null,price:'',qty:1,note:''});
+    $('#batchTxt').textContent=`連續新增中・已存 ${batchCount} 筆 ✦`;
+    $('#itemSheet').scrollTop=0;toast(msg+'　繼續下一筆');
+  }else{closeSheets();toast(batchCount?`這次共新增 ${batchCount+1} 筆 ✦`:msg)}
+}
+function compress(file,max=1000,q=.8){return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('讀不到這張圖片'))};img.src=url;})}
+
+/* ============ 篩選 ============ */
+function yearsList(){const s=new Set(items.map(i=>(i.date||'').slice(0,4)||'未填日期'));return [...s].sort().reverse()}
+function renderFilterSheet(){
+  const f=st.f,u=arr=>[...arr,'未設定'];
+  chipGroup($('#ff-chars'),{list:cfg.lists.chars,multi:true,selected:f.chars,favMark:true});
+  chipGroup($('#ff-cat'),{list:u(cfg.lists.cats),multi:true,selected:f.cat});
+  chipGroup($('#ff-type'),{list:u(typesOf(f.cat.filter(c=>c!=='未設定'))),multi:true,selected:f.type});
+  chipGroup($('#ff-series'),{list:u(cfg.lists.series),multi:true,selected:f.series});
+  chipGroup($('#ff-loc'),{list:u(cfg.lists.locs),multi:true,selected:f.loc});
+  chipGroup($('#ff-year'),{list:yearsList(),multi:true,selected:f.year});
+  chipGroup($('#ff-photo'),{list:['有照片','沒照片'],multi:true,selected:f.photo});
+  $('#charMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.charMode));
+  $('#fCount').textContent=`（${filtered().length} 筆）`;
+}
+const FF={chars:'#ff-chars',cat:'#ff-cat',type:'#ff-type',series:'#ff-series',loc:'#ff-loc',year:'#ff-year',photo:'#ff-photo'};
+for(const [k,s] of Object.entries(FF))bindChips($(s),()=>{st.f[k]=chipVal($(s));
+  if(k==='cat'){renderFilterSheet()}else{$('#fCount').textContent=`（${filtered().length} 筆）`}
+  renderList()});
+$('#charMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.charMode=b.dataset.m;renderFilterSheet();renderList()};
+$('#fClear').onclick=()=>{st.f=F();renderFilterSheet();renderList()};
+
+/* ============ 統計 ============ */
+function countBy(keyFn){const m=new Map();
+  for(const it of items){const v=st.statMode==='qty'?qtyOf(it):(+it.price||0);
+    for(const k of [].concat(keyFn(it))){const kk=k||'未設定';m.set(kk,(m.get(kk)||0)+v)}}
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]);}
+function bars(title,rows,favKey,filterKey){
+  if(!rows.length)return '';
+  const max=Math.max(...rows.map(r=>r[1]),1),fmt=v=>st.statMode==='qty'?v+' 個':money(v);
+  return `<div class="box"><h3>${title}<small>點一下看清單</small></h3>${rows.map(([k,v])=>
+    `<div class="brow ${favKey&&k===fav()?'fav':''}" data-fk="${filterKey}" data-fv="${esc(k)}"><span class="nm">${favKey&&k===fav()?'♥ ':''}${esc(k)}</span><div class="tr"><div class="fl" style="width:${v/max*100}%"></div></div><span class="n">${fmt(v)}</span></div>`).join('')}</div>`;}
+function renderStats(){
+  const w=$('#statsWrap');
+  if(!items.length){w.innerHTML=`<div class="empty"><div class="big">📊</div>新增收藏後就會出現統計囉</div>`;return}
+  const qty=items.reduce((s,i)=>s+qtyOf(i),0),amt=items.reduce((s,i)=>s+(+i.price||0),0);
+  const favQty=items.filter(i=>(i.chars||[]).includes(fav())).reduce((s,i)=>s+qtyOf(i),0);
+  const y=new Date().getFullYear()+'';
+  const yearAmt=items.filter(i=>(i.date||'').startsWith(y)).reduce((s,i)=>s+(+i.price||0),0);
+  const now=new Date(),months=[];
+  for(let k=11;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1);
+    months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,lbl:(d.getMonth()+1)+'月',v:0})}
+  for(const it of items){const m=months.find(x=>(it.date||'').startsWith(x.key));if(m)m.v+=+it.price||0}
+  const mMax=Math.max(...months.map(m=>m.v),1);
+  const kv=v=>v>=10000?(v/1000).toFixed(0)+'k':v>=1000?(v/1000).toFixed(1)+'k':v||'';
+  w.innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><div class="v">${qty}</div><div class="l">收藏總數</div></div>
+      <div class="kpi"><div class="v">${money(amt)}</div><div class="l">總花費</div></div>
+      <div class="kpi fav"><div class="v">♥ ${favQty}</div><div class="l">${esc(fav())}</div></div>
+    </div>
+    <div class="box"><h3>近 12 個月花費 <small>${y} 年共 ${money(yearAmt)}</small></h3>
+      <div class="months">${months.map(m=>`<div class="m"><span class="mv">${kv(Math.round(m.v))}</span><div class="col" style="height:${m.v/mMax*80}%"></div><span class="ml">${m.lbl}</span></div>`).join('')}</div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <div class="seg" id="seg"><button data-m="qty" class="${st.statMode==='qty'?'on':''}">看數量</button><button data-m="amt" class="${st.statMode==='amt'?'on':''}">看金額</button></div>
+    </div>
+    ${bars('角色',countBy(i=>i.chars&&i.chars.length?i.chars:['未設定']),true,'chars')}
+    ${bars('分類',countBy(i=>i.cat),false,'cat')}
+    ${bars('類型',countBy(i=>i.type),false,'type')}
+    ${bars('系列',countBy(i=>i.series),false,'series')}
+    ${bars('放置位置',countBy(i=>i.loc),false,'loc')}
+    <div class="foot">✦ 一件商品有多個角色時，每個角色各算一次</div>`;
+  $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.statMode=b.dataset.m;renderStats()};
+  w.querySelectorAll('.brow').forEach(r=>r.onclick=()=>{
+    const k=r.dataset.fk,v=r.dataset.fv;st.f=F();
+    if(!(k==='chars'&&v==='未設定'))st.f[k]=[v];goTab('list');});
+}
+
+/* ============ 設定 ============ */
+async function renameEverywhere(listKey,old,v){
+  const field=FIELD_OF[listKey];
+  for(const it of items){
+    if(listKey==='chars'){if(it.chars?.includes(old)){it.chars=it.chars.map(c=>c===old?v:c);await dbPut(it)}}
+    else if(it[field]===old){it[field]=v;await dbPut(it)}
+  }
+}
+function listBox(k){
+  return `<div class="box lst" data-k="${k}"><h3>${LIST_META[k].name}清單</h3><p>${LIST_META[k].hint}・點名稱可改名（舊資料會一起更新）</p>
+    <div class="ed">${cfg.lists[k].map((v,i)=>`<span class="chip"><span data-ren="${i}">${esc(v)}</span><button class="x" data-del="${i}" aria-label="刪除">✕</button></span>`).join('')}</div>
+    <div class="addrow"><input class="inp" placeholder="新增${LIST_META[k].name}" maxlength="40"><button class="btn" data-add>新增</button></div></div>`;
+}
+function typeBox(){
+  const by={};for(const [t,c] of Object.entries(cfg.typeCat))(by[c]=by[c]||[]).push(t);
+  const cats=[...cfg.lists.cats,...Object.keys(by).filter(c=>!cfg.lists.cats.includes(c))];
+  return `<div class="box" id="typeBox"><h3>類型清單</h3><p class="tip" style="margin:0 0 10px">依官網產品類型・每個類型歸在一個分類底下・點名稱可改名</p>
+    ${cats.filter(c=>by[c]).map(c=>`<div class="grp">${esc(c)}</div><div class="ed">${by[c].map(t=>`<span class="chip"><span data-ren="${esc(t)}">${esc(t)}</span><button class="x" data-del="${esc(t)}">✕</button></span>`).join('')}</div>`).join('')}
+    <div class="addrow"><select class="inp" id="tCat">${cfg.lists.cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><input class="inp" id="tName" placeholder="新增類型" maxlength="30"><button class="btn" id="tAdd">新增</button></div></div>`;
+}
+function renderSettings(){
+  const w=$('#setWrap');
+  w.innerHTML=`
+    <div class="box"><h3>最愛角色 ♥</h3>
+      <p class="tip" style="margin:0 0 10px">最愛角色會排第一、加上愛心，統計也會特別顯示</p>
+      <select class="inp" id="favSel">${cfg.lists.chars.map(c=>`<option ${c===fav()?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+    ${listBox('chars')}${listBox('cats')}${typeBox()}${listBox('series')}${listBox('locs')}
+    <div class="box"><h3>資料備份</h3>
+      <p class="tip" style="margin:0 0 10px">資料只存在這支手機的這個 App 裡，不會上傳到任何地方。<b>換手機、刪掉 App、清除瀏覽器資料前，一定要先備份！</b>建議每個月按一次，把檔案存到雲端硬碟或 LINE 傳給自己。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="expBtn">匯出備份檔</button>
+        <label class="btn ghost">匯入備份檔<input type="file" id="impIn" accept=".json,application/json" hidden></label></div>
+      <p class="tip" id="lastBk" style="margin:10px 0 0"></p></div>
+    <div class="box"><h3>還原預設清單</h3>
+      <p class="tip" style="margin:0 0 10px">把官網的角色／分類／類型／系列補回清單（不會刪掉你自己加的，也不動收藏）</p>
+      <button class="btn ghost" id="resetLists">補回官網預設</button></div>
+    <div class="box"><h3>危險區</h3><button class="btn danger" id="wipeBtn">清空所有收藏</button></div>
+    <div class="foot">✦ 吉伊收藏盒・離線也能用 ✦</div><div class="legal">「吉伊卡哇（ちいかわ）」角色、名稱及相關圖像之著作權屬<br>©nagano / chiikawa committee（日本）所有。<br>本頁僅為個人收藏紀錄，不做任何商業用途，與官方無關。</div>`;
+  kvGet('lastBackup').then(t=>{$('#lastBk').textContent=t?`上次備份：${new Date(t).toLocaleString('zh-TW')}`:'還沒有備份過喔'});
+  $('#favSel').onchange=async e=>{cfg.fav=e.target.value;await saveCfg();refresh();toast(`最愛改成 ${cfg.fav} ♥`)};
+  w.querySelectorAll('.lst').forEach(box=>{
+    const k=box.dataset.k,inp=box.querySelector('input');
+    const add=async()=>{const v=inp.value.trim();if(!v)return;if(cfg.lists[k].includes(v)){toast('已經有了');return}
+      cfg.lists[k].push(v);await saveCfg();renderSettings();toast('已新增')};
+    box.querySelector('[data-add]').onclick=add;inp.onkeydown=e=>{if(e.key==='Enter')add()};
+    box.querySelector('.ed').onclick=async e=>{
+      const d=e.target.closest('[data-del]'),r=e.target.closest('[data-ren]');
+      if(d){const v=cfg.lists[k][+d.dataset.del];
+        if(k==='chars'&&cfg.lists.chars.length<=1){toast('至少要留一個角色');return}
+        if(!confirm(`從清單刪除「${v}」？\n（已登錄的收藏不會被刪，只是之後選不到）`))return;
+        cfg.lists[k].splice(+d.dataset.del,1);if(k==='chars'&&cfg.fav===v)cfg.fav=cfg.lists.chars[0];
+        await saveCfg();renderSettings();refresh();}
+      else if(r){const i=+r.dataset.ren,old=cfg.lists[k][i];
+        const v=(prompt(`把「${old}」改名為：`,old)||'').trim();if(!v||v===old)return;
+        if(cfg.lists[k].includes(v)){toast('已經有同名的了');return}
+        cfg.lists[k][i]=v;if(k==='chars'&&cfg.fav===old)cfg.fav=v;
+        if(k==='cats')for(const t in cfg.typeCat)if(cfg.typeCat[t]===old)cfg.typeCat[t]=v;
+        await renameEverywhere(k,old,v);await saveCfg();renderSettings();refresh();toast('已改名');}
+    };
+  });
+  const tb=$('#typeBox');
+  $('#tAdd').onclick=async()=>{const v=$('#tName').value.trim();if(!v)return;if(cfg.typeCat[v]){toast('已經有了');return}
+    cfg.typeCat[v]=$('#tCat').value;await saveCfg();renderSettings();toast('已新增')};
+  tb.querySelectorAll('.ed').forEach(ed=>ed.onclick=async e=>{
+    const d=e.target.closest('[data-del]'),r=e.target.closest('[data-ren]');
+    if(d){const t=d.dataset.del;if(!confirm(`從清單刪除類型「${t}」？\n（已登錄的收藏不會被刪）`))return;
+      delete cfg.typeCat[t];await saveCfg();renderSettings();}
+    else if(r){const old=r.dataset.ren;const v=(prompt(`把「${old}」改名為：`,old)||'').trim();if(!v||v===old)return;
+      if(cfg.typeCat[v]){toast('已經有同名的了');return}
+      const c=cfg.typeCat[old];const nt={};for(const [t,cc] of Object.entries(cfg.typeCat))nt[t===old?v:t]=cc;cfg.typeCat=nt;
+      void c;await renameEverywhere('types',old,v);await saveCfg();renderSettings();refresh();toast('已改名');}
+  });
+  $('#resetLists').onclick=async()=>{const d=defaultCfg();
+    for(const k of Object.keys(d.lists))for(const v of d.lists[k])if(!cfg.lists[k].includes(v))cfg.lists[k].push(v);
+    for(const [t,c] of Object.entries(d.typeCat))if(!cfg.typeCat[t])cfg.typeCat[t]=c;
+    await saveCfg();renderSettings();toast('已補回官網預設清單')};
+  $('#expBtn').onclick=exportData;$('#impIn').onchange=importData;
+  $('#wipeBtn').onclick=async()=>{if(!confirm('確定要清空「所有」收藏嗎？'))return;
+    if(prompt('真的確定？請輸入「清空」兩個字')!=='清空')return;
+    await tx('items','readwrite',s=>s.clear());items=[];refresh();toast('已清空')};
+}
+async function exportData(){
+  const data={app:'chiikawa-box',ver:2,exported:new Date().toISOString(),cfg,items};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const fn=`吉伊收藏備份_${today()}.json`;
+  try{
+    const file=new File([blob],fn,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:fn});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+    await kvSet('lastBackup',Date.now());toast('備份檔已產生 💾');
+    if($('#p-set').classList.contains('on'))renderSettings();
+  }catch(e){if(e.name!=='AbortError')toast('備份失敗：'+e.message)}
+}
+async function importData(e){
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(data.app!=='chiikawa-box'||!Array.isArray(data.items))throw new Error('不是收藏盒的備份檔');
+    if(!confirm(`備份檔裡有 ${data.items.length} 筆收藏。\n要匯入嗎？（現有收藏會保留，同一筆會用備份檔的版本）`))return;
+    for(const it of data.items)if(it&&it.id)await dbPut(it);
+    const c=data.cfg;
+    if(c&&c.lists){for(const k of Object.keys(cfg.lists))for(const v of c.lists[k]||[])if(!cfg.lists[k].includes(v))cfg.lists[k].push(v);
+      for(const [t,cc] of Object.entries(c.typeCat||{}))if(!cfg.typeCat[t])cfg.typeCat[t]=cc;await saveCfg()}
+    items=await dbAll();refresh();renderSettings();toast(`已匯入 ${data.items.length} 筆 ✦`);
+  }catch(err){alert('匯入失敗：'+err.message)}
+}
+
+/* ============ 共用 / 導覽 ============ */
+function openSheet(s){$('#mask').classList.add('on');$(s).classList.add('on');$(s).scrollTop=0;document.body.style.overflow='hidden'}
+function closeSheets(){document.querySelectorAll('.sheet').forEach(x=>x.classList.remove('on'));$('#mask').classList.remove('on');document.body.style.overflow=''}
+function refresh(){renderHeader();renderList();if($('#p-stats').classList.contains('on'))renderStats()}
+function goTab(t){
+  document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));
+  $('#searchBar').style.display=t==='list'?'':'none';
+  if(t==='list')renderList();if(t==='stats')renderStats();if(t==='set')renderSettings();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+$('#addBtn').onclick=()=>openForm(null);
+$('#backupBtn').onclick=exportData;
+$('#mask').onclick=closeSheets;
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
+$('#filterBtn').onclick=()=>{renderFilterSheet();openSheet('#filterSheet')};
+$('#q').oninput=e=>{st.q=e.target.value;renderList()};
+$('#sort').onchange=e=>{st.sort=e.target.value;localStorage.setItem('cb-sort',st.sort);renderList()};
+document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>{st.view=b.dataset.v;localStorage.setItem('cb-view',st.view);renderList()});
+$('#charFilter').onclick=e=>{const b=e.target.closest('.fchip');if(!b)return;const c=b.dataset.c;
+  if(!c)st.f.chars=[];else st.f.chars=st.f.chars.includes(c)?st.f.chars.filter(x=>x!==c):[...st.f.chars,c];renderList()};
+$('#activeF').onclick=e=>{
+  if(e.target.id==='clrAll'){st.f=F();renderList();return}
+  const b=e.target.closest('button[data-k]');if(!b)return;st.f[b.dataset.k]=st.f[b.dataset.k].filter(v=>v!==b.dataset.v);renderList()};
+$('#grid').onclick=e=>{const c=e.target.closest('.card');if(!c)return;openForm(items.find(i=>i.id===c.dataset.id))};
+$('#saveBtn').onclick=()=>saveForm(false);
+$('#saveNextBtn').onclick=()=>saveForm(true);
+$('#delBtn').onclick=async()=>{if(!editing||!confirm(`確定刪除「${editing.name||'這筆收藏'}」？`))return;
+  await dbDel(editing.id);items=items.filter(i=>i.id!==editing.id);closeSheets();refresh();toast('已刪除')};
+$('#qm').onclick=()=>{const i=$('#f-qty');i.value=Math.max(1,(parseInt(i.value)||1)-1)};
+$('#qp').onclick=()=>{const i=$('#f-qty');i.value=(parseInt(i.value)||0)+1};
+for(const s of ['#photoIn','#camIn'])$(s).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{setPhoto(await compress(f))}catch(err){toast(err.message)}};
+$('#photoDel').onclick=()=>setPhoto(null);
+bindChips($('#f-chars'));bindChips($('#f-type'));bindChips($('#f-series'));bindChips($('#f-loc'));
+bindChips($('#f-cat'),b=>{if(!b)return;const c=chipVal($('#f-cat')),t=chipVal($('#f-type'));renderFormTypes(!c||cfg.typeCat[t]===c?t:'')});
+// 選了類型但還沒選分類 → 自動帶入分類
+$('#f-type').addEventListener('click',e=>{const b=e.target.closest('.chip.on');if(!b||chipVal($('#f-cat')))return;
+  const c=cfg.typeCat[b.dataset.v];if(c){chipGroup($('#f-cat'),{list:cfg.lists.cats,selected:c,add:$('#f-cat')._add});renderFormTypes(b.dataset.v)}});
+
+/* ============ 啟動 ============ */
+(async()=>{
+  try{
+    db=await openDB();
+    cfg=await kvGet('cfg');
+    if(!cfg||!cfg.typeCat){cfg=defaultCfg();await saveCfg()}
+    items=await dbAll();refresh();
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  }catch(e){document.body.innerHTML=`<div class="empty"><div class="big">😢</div>無法開啟資料庫：${esc(e.message)}<br>請不要用無痕模式開啟</div>`}
+})();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
