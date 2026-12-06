@@ -186,6 +186,11 @@ nav .addbtn span.plus{width:56px;height:56px;margin-top:-28px;border-radius:50%;
 .chips.scroll{max-height:220px;overflow-y:auto;padding:2px}
 .grp{font-size:12.5px;font-weight:700;color:var(--blue-d);margin:12px 0 6px}
 .legal{text-align:center;color:#a9b6c6;font-size:11px;line-height:1.7;padding:8px 20px 16px}
+.srow{padding-top:6px}
+.srow .lbl{flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--blue-d);align-self:center;padding-right:2px}
+.srow .fchip{padding:5px 12px;font-size:13px}
+.srow .fchip small{color:var(--muted);margin-left:3px}
+.srow .fchip.on small{color:#fff}
 .grp:first-child{margin-top:0}
 .addrow select.inp{flex:0 0 120px;padding:9px 8px;font-size:14px}
 </style>
@@ -207,6 +212,7 @@ nav .addbtn span.plus{width:56px;height:56px;margin-top:-28px;border-radius:50%;
 
 <section class="page on" id="p-list">
   <div class="chiprow" id="charFilter"></div>
+  <div class="chiprow srow" id="seriesFilter"></div>
   <div class="active" id="activeF"></div>
   <div class="bar">
     <span id="countTxt"></span>
@@ -407,6 +413,16 @@ function renderCharFilter(){
   $('#charFilter').innerHTML=`<button class="fchip ${on.length?'':'on'}" data-c="">全部</button>`+
     chars.map(c=>`<button class="fchip ${c===fav()?'fav':''} ${on.includes(c)?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
 }
+function renderSeriesFilter(){
+  const cnt=new Map();for(const it of items){const k=it.series||'未設定';cnt.set(k,(cnt.get(k)||0)+qtyOf(it))}
+  const on=st.f.series;
+  const list=[...new Set([...cfg.lists.series,'未設定',...on])].filter(s=>cnt.has(s)||on.includes(s));
+  const el=$('#seriesFilter');
+  if(!list.length){el.innerHTML='';el.style.display='none';return}
+  el.style.display='';
+  el.innerHTML=`<span class="lbl">系列</span><button class="fchip ${on.length?'':'on'}" data-s="">全部</button>`+
+    list.map(s=>`<button class="fchip ${on.includes(s)?'on':''}" data-s="${esc(s)}">${esc(s)}<small>${cnt.get(s)||0}</small></button>`).join('');
+}
 function filtered(){
   const q=st.q.trim().toLowerCase(),f=st.f;
   const a=items.filter(it=>{
@@ -438,7 +454,7 @@ function renderActive(){
   $('#activeF').innerHTML=tags.length?tags.join('')+`<button class="clr" id="clrAll">清除篩選</button>`:'';
 }
 function renderList(){
-  renderCharFilter();renderActive();
+  renderCharFilter();renderSeriesFilter();renderActive();
   const a=filtered();
   const tq=a.reduce((s,i)=>s+qtyOf(i),0),ta=a.reduce((s,i)=>s+(+i.price||0),0);
   $('#countTxt').textContent=`${a.length} 筆・${tq} 個・${money(ta)}`;
@@ -734,6 +750,8 @@ $('#sort').onchange=e=>{st.sort=e.target.value;localStorage.setItem('cb-sort',st
 document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>{st.view=b.dataset.v;localStorage.setItem('cb-view',st.view);renderList()});
 $('#charFilter').onclick=e=>{const b=e.target.closest('.fchip');if(!b)return;const c=b.dataset.c;
   if(!c)st.f.chars=[];else st.f.chars=st.f.chars.includes(c)?st.f.chars.filter(x=>x!==c):[...st.f.chars,c];renderList()};
+$('#seriesFilter').onclick=e=>{const b=e.target.closest('.fchip');if(!b)return;const s=b.dataset.s;
+  if(!s)st.f.series=[];else st.f.series=st.f.series.includes(s)?st.f.series.filter(x=>x!==s):[...st.f.series,s];renderList()};
 $('#activeF').onclick=e=>{
   if(e.target.id==='clrAll'){st.f=F();renderList();return}
   const b=e.target.closest('button[data-k]');if(!b)return;st.f[b.dataset.k]=st.f[b.dataset.k].filter(v=>v!==b.dataset.v);renderList()};
