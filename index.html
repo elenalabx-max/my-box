@@ -479,7 +479,7 @@ function renderList(){
   document.querySelectorAll('.vbtn').forEach(b=>b.classList.toggle('on',b.dataset.v===st.view));
   $('#sort').value=st.sort;
   const g=$('#grid');g.classList.toggle('lv',st.view==='lv');
-  if(!items.length){g.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="big"><svg class="ill" viewBox="0 0 120 110"><ellipse cx="60" cy="100" rx="38" ry="5" fill="#c9dcf2" opacity=".7"/><rect x="26" y="50" width="68" height="46" rx="9" fill="#fff8ee" stroke="#ead9c3" stroke-width="2"/><rect x="21" y="38" width="78" height="17" rx="7" fill="#fffdf8" stroke="#ead9c3" stroke-width="2"/><rect x="54" y="38" width="12" height="58" fill="#f7a8b8"/><path d="M60 38c-8-13-25-14-23-4 1.5 6 15 6 23 4zM60 38c8-13 25-14 23-4-1.5 6-15 6-23 4z" fill="#f9b6c5" stroke="#f08ea7" stroke-width="1.5"/><circle cx="60" cy="38" r="5.5" fill="#f08ea7"/><path d="M83 66c-2-4-9-3-8 2 .5 3.5 5.5 6 8 8 2.5-2 7.5-4.5 8-8 1-5-6-6-8-2z" fill="#ffc6d2"/><path d="M98 14l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#ffd86b"/><path d="M17 62l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#9cc7f0"/></svg></div>收藏盒還是空的<br>點下方 <b style="color:var(--blue-d)">＋</b> 新增第一個寶貝吧！</div>`;return}
+  if(!items.length){g.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="big"><svg class="ill" viewBox="0 0 120 110"><ellipse cx="60" cy="100" rx="38" ry="5" fill="#c9dcf2" opacity=".7"/><rect x="26" y="50" width="68" height="46" rx="9" fill="#fff8ee" stroke="#ead9c3" stroke-width="2"/><rect x="21" y="38" width="78" height="17" rx="7" fill="#fffdf8" stroke="#ead9c3" stroke-width="2"/><rect x="54" y="38" width="12" height="58" fill="#f7a8b8"/><path d="M60 38c-8-13-25-14-23-4 1.5 6 15 6 23 4zM60 38c8-13 25-14 23-4-1.5 6-15 6-23 4z" fill="#f9b6c5" stroke="#f08ea7" stroke-width="1.5"/><circle cx="60" cy="38" r="5.5" fill="#f08ea7"/><path d="M83 66c-2-4-9-3-8 2 .5 3.5 5.5 6 8 8 2.5-2 7.5-4.5 8-8 1-5-6-6-8-2z" fill="#ffc6d2"/><path d="M98 14l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#ffd86b"/><path d="M17 62l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#9cc7f0"/></svg></div>收藏盒還是空的<br>點下方 <b style="color:var(--blue-d)">＋</b> 新增第一個收藏吧！</div>`;return}
   if(!a.length){g.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="big"><svg class="i ill2" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></div>找不到符合的收藏</div>`;return}
   g.innerHTML=a.map(it=>{
     const isFav=(it.chars||[]).includes(fav());
@@ -496,7 +496,7 @@ function renderList(){
 function renderHeader(){
   const n=items.reduce((s,i)=>s+qtyOf(i),0);
   const f=items.filter(i=>(i.chars||[]).includes(fav())).reduce((s,i)=>s+qtyOf(i),0);
-  $('#hsub').textContent=items.length?`共 ${n} 個寶貝・${fav()} ${f} 個 ♥`:'';
+  $('#hsub').textContent=items.length?`共 ${n} 個收藏・${fav()} ${f} 個 ♥`:'';
 }
 
 /* ============ 表單 ============ */
